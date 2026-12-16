@@ -1,0 +1,36 @@
+name: Post screening report
+# Step 2 of 2. Runs from main with write access, so it trusts nothing in the artifact: the PR
+# number must match the commit that was screened, labels must be known ones, and the report is
+# only posted as comment text. It never checks out or runs code.
+on:
+  workflow_run:
+    workflows: ["Screening report"]
+    types: [completed]
+permissions:
+  actions: read
+  pull-requests: write
+  issues: write
+jobs:
+  post:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post report and labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh run download "$RUN_ID" -R "$REPO" -n report -D in
+          PR=$(head -c 12 in/pr.txt | tr -d '\n')
+          [[ "$PR" =~ ^[0-9]+$ ]] || { echo "bad PR number"; exit 1; }
+          [ "$(gh pr view "$PR" -R "$REPO" --json headRefOid -q .headRefOid)" = "$HEAD_SHA" ] \
+            || { echo "PR $PR has moved on from $HEAD_SHA; skipping"; exit 0; }
+          head -c 60000 in/report.md > body.md
+          gh pr comment "$PR" -R "$REPO" --body-file body.md --edit-last 2>/dev/null \
+            || gh pr comment "$PR" -R "$REPO" --body-file body.md
+          ALL="new item,update,needs re-review,extra scrutiny,blocked"
+          gh pr edit "$PR" -R "$REPO" --remove-label "$ALL" || true
+          ADD=$(grep -Fxf <(tr , '\n' <<< "$ALL") in/labels.txt | paste -sd, - || true)
+          if [ -n "$ADD" ]; then gh pr edit "$PR" -R "$REPO" --add-label "$ADD"; fi

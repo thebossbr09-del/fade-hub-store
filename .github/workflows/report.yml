@@ -1,46 +1,37 @@
 name: Screening report
-# Runs the trusted tools/ from main against the PR's files. The PR's files are only read as
-# data, never executed, which is what makes pull_request_target safe here: it can comment and
-# label PRs from forks. Never add a step that runs, installs or imports anything from pr/.
+# Step 1 of 2, read-only. Runs main's copy of tools/ against the PR's files, which are only read
+# as data. post-report.yml (step 2) posts the result, because this job can't write to fork PRs.
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+  pull_request:
 permissions:
   contents: read
-  pull-requests: write
-  issues: write
-concurrency:
-  group: report-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
 jobs:
   report:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
           path: base
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          path: pr
-          repository: ${{ github.event.pull_request.head.repo.full_name }}
           ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Screen the PR
-        run: python3 -I base/tools/pr_report.py --base base --head pr --out report.md --labels labels.txt
-      - name: Post report and labels
         env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          cat report.md >> "$GITHUB_STEP_SUMMARY"
-          gh pr comment "$PR" -R "$REPO" --body-file report.md --edit-last 2>/dev/null \
-            || gh pr comment "$PR" -R "$REPO" --body-file report.md
-          gh pr edit "$PR" -R "$REPO" --remove-label "new item,update,needs re-review,extra scrutiny,blocked" || true
-          if [ -s labels.txt ]; then
-            gh pr edit "$PR" -R "$REPO" --add-label "$(paste -sd, labels.txt)"
-          fi
+          mkdir out
+          python3 -I base/tools/pr_report.py --base base --head pr --out out/report.md --labels out/labels.txt
+          echo "$PR" > out/pr.txt
+          cat out/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: out/
+          retention-days: 3

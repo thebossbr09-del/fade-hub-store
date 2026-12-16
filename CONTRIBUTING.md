@@ -56,5 +56,5 @@ installs.
 `main` is protected by the "Protect main" ruleset: PR required, code-owner review, the
 `validate` check must pass on an up-to-date branch; repo admins can bypass. CI never pushes:
 every PR must include the rebuilt `index.json`. PRs that touch `tools/` or `.github/` fail the
-check on purpose and need a maintainer's review. The screening report always runs the copy of
-`tools/` on `main`, never the PR's copy.
+check on purpose and need a maintainer's review. The screening report runs `main`'s copy of
+`tools/`, but a PR that edits `.github/` could change that, so don't trust the report on those PRs.
