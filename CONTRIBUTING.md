@@ -21,6 +21,7 @@ Review checklist (maintainers):
 - No obfuscated or minified code.
 - Preset actions (see `actions` for the item in `index.json`) make sense for its description.
 
-Maintainer setup (once, on GitHub): protect `main` (require the "Validate store" check,
-require review from code owners, require branches to be up to date). PRs that touch
-`tools/` or `.github/` fail the check on purpose and need a maintainer's review.
+Maintainer setup: `main` is protected by the "Protect main" ruleset (PR required, code-owner
+review, the `validate` check must pass on an up-to-date branch; repo admins can bypass).
+CI never pushes: every PR must include the rebuilt `index.json`. PRs that touch `tools/` or
+`.github/` fail the check on purpose and need a maintainer's review.

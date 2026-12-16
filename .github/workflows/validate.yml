@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
 permissions:
-  contents: write
+  contents: read
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -28,15 +28,4 @@ jobs:
       - name: Tests
         run: python3 -I tools/test_build_index.py
       - name: Check submissions and index
-        if: github.event_name == 'pull_request'
         run: python3 -I tools/build_index.py --check
-      - name: Rebuild index on main
-        if: github.event_name == 'push'
-        run: |
-          python3 -I tools/build_index.py
-          if ! git diff --quiet index.json; then
-            git config user.name "store-bot"
-            git config user.email "store-bot@users.noreply.github.com"
-            git commit -m "Rebuild index.json" index.json
-            git push
-          fi
