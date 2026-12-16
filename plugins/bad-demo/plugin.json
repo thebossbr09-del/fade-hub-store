@@ -1,0 +1,24 @@
+{
+  "id": "bad-demo",
+  "name": "Bad Demo",
+  "version": "1.0.0",
+  "author": "tester",
+  "description": "What it does, in one sentence.",
+  "permissions": [
+    "network"
+  ],
+  "settings": [
+    {
+      "key": "smoothing",
+      "label": "Smoothing",
+      "type": "number",
+      "default": 0.2
+    },
+    {
+      "key": "showLog",
+      "label": "Log every move",
+      "type": "bool",
+      "default": true
+    }
+  ]
+}
