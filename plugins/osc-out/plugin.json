@@ -1,0 +1,14 @@
+{
+  "id": "osc-out",
+  "name": "OSC Out",
+  "version": "1.0.0",
+  "author": "FADE Hub",
+  "description": "Sends the fader and knob as OSC messages (0–1) to any app: QLC+, TouchDesigner, Resolume…",
+  "permissions": ["osc"],
+  "settings": [
+    { "key": "host", "label": "Host", "type": "string", "default": "127.0.0.1" },
+    { "key": "port", "label": "Port", "type": "number", "default": 7700 },
+    { "key": "faderPath", "label": "Fader address", "type": "string", "default": "/fade/fader" },
+    { "key": "knobPath", "label": "Knob address", "type": "string", "default": "/fade/knob" }
+  ]
+}

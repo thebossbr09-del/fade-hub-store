@@ -1,0 +1,4 @@
+# Changes to the checker or CI need the maintainer's review: a PR could otherwise
+# weaken the check that validates it.
+/tools/   @thebossbr09-del
+/.github/ @thebossbr09-del

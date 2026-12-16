@@ -1,0 +1,8 @@
+{
+  "id": "midi-cc-basic",
+  "name": "MIDI CC Basic",
+  "version": "1.0.0",
+  "author": "FADE Hub",
+  "description": "Fader sends CC 1 and knob CC 2 on channel 1, motor follows incoming CC. Works with any MIDI app and with FADE Hub plugins.",
+  "target": "Any MIDI software"
+}

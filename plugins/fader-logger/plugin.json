@@ -1,0 +1,9 @@
+{
+  "id": "fader-logger",
+  "name": "Fader Logger",
+  "version": "1.0.0",
+  "author": "FADE Hub",
+  "description": "Logs every fader and knob move. A starting point for writing your own plugin.",
+  "permissions": [],
+  "settings": []
+}

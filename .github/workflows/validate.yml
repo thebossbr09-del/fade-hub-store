@@ -1,0 +1,42 @@
+name: Validate store
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Flag changes to the checker
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin "$BASE_REF"
+          if git diff --name-only FETCH_HEAD HEAD | grep -E '^(tools|\.github)/'; then
+            echo "::error::This PR changes tools/ or .github/. A green check here does not prove the submission is valid; a maintainer must review these files."
+            exit 1
+          fi
+        env:
+          BASE_REF: ${{ github.base_ref }}
+      - name: Tests
+        run: python3 -I tools/test_build_index.py
+      - name: Check submissions and index
+        if: github.event_name == 'pull_request'
+        run: python3 -I tools/build_index.py --check
+      - name: Rebuild index on main
+        if: github.event_name == 'push'
+        run: |
+          python3 -I tools/build_index.py
+          if ! git diff --quiet index.json; then
+            git config user.name "store-bot"
+            git config user.email "store-bot@users.noreply.github.com"
+            git commit -m "Rebuild index.json" index.json
+            git push
+          fi

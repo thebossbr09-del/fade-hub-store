@@ -1,0 +1,72 @@
+{
+  "format": 1,
+  "preset": {
+    "id": "756B0843-D4C3-408F-9AE5-B4725420D8BC",
+    "name": "MIDI CC Basic",
+    "shortName": "",
+    "color": "seaGreen",
+    "mappings": [
+      {
+        "id": "57457A61-8FF4-40B2-AD97-50C8CF1E6317",
+        "kind": {
+          "defaultMapping": {}
+        },
+        "action": {
+          "encoder": {
+            "_0": {
+              "midiCC": {
+                "_0": {
+                  "captureIncoming": true,
+                  "channel": 0,
+                  "mode": {
+                    "standard": {
+                      "_0": {
+                        "cc": 2
+                      }
+                    }
+                  },
+                  "trigger": "encoder"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "D3AEDD44-CB6F-42CC-A05D-C05A55B40F71",
+        "kind": {
+          "defaultMapping": {}
+        },
+        "action": {
+          "fader": {
+            "_0": {
+              "midiCC": {
+                "_0": {
+                  "captureIncoming": true,
+                  "channel": 0,
+                  "mode": {
+                    "standard": {
+                      "_0": {
+                        "cc": 1
+                      }
+                    }
+                  },
+                  "trigger": "fader"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "C5F56278-728D-4DCA-A8DE-774DDBBDD96E",
+        "kind": {
+          "defaultMapping": {}
+        },
+        "action": {
+          "button": {}
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "items": [
+    {
+      "type": "plugin",
+      "id": "fader-logger",
+      "name": "Fader Logger",
+      "version": "1.0.0",
+      "author": "FADE Hub",
+      "description": "Logs every fader and knob move. A starting point for writing your own plugin.",
+      "permissions": [],
+      "files": [
+        {
+          "path": "plugins/fader-logger/main.js",
+          "sha256": "d569f210c61b8aa075ec1cdd52f0aa79cc7108b98f562acd2af6f4573d617dcf"
+        },
+        {
+          "path": "plugins/fader-logger/plugin.json",
+          "sha256": "70cd1131e64eed98b61ad508fc7dbcf6b14acc1f66dbe01a7da6ea3f0dab587c"
+        }
+      ]
+    },
+    {
+      "type": "plugin",
+      "id": "osc-out",
+      "name": "OSC Out",
+      "version": "1.0.0",
+      "author": "FADE Hub",
+      "description": "Sends the fader and knob as OSC messages (0–1) to any app: QLC+, TouchDesigner, Resolume…",
+      "permissions": [
+        "osc"
+      ],
+      "files": [
+        {
+          "path": "plugins/osc-out/main.js",
+          "sha256": "15201b946073881ea68c4d0847a16070a3318529f5adbedc64addf02d8927f44"
+        },
+        {
+          "path": "plugins/osc-out/plugin.json",
+          "sha256": "8d3dc131fc085af3fa8fd5d5a8af11fdb20dede35263a4cf9717f985bb24c93c"
+        }
+      ]
+    },
+    {
+      "type": "preset",
+      "id": "midi-cc-basic",
+      "name": "MIDI CC Basic",
+      "version": "1.0.0",
+      "author": "FADE Hub",
+      "description": "Fader sends CC 1 and knob CC 2 on channel 1, motor follows incoming CC. Works with any MIDI app and with FADE Hub plugins.",
+      "target": "Any MIDI software",
+      "actions": [
+        "midiCC",
+        "midiCC"
+      ],
+      "flagged": [],
+      "files": [
+        {
+          "path": "presets/midi-cc-basic/midi-cc-basic.fadepreset",
+          "sha256": "89218f2da37200e0271300fa7d20ecea4d97a77a41aff42e4327e6fea9e6c64d"
+        }
+      ]
+    }
+  ]
+}
