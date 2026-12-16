@@ -10,6 +10,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves the script folder off the path
+from scan import scan  # noqa: E402
+
 ID_RE = re.compile(r"^[a-z0-9-]{1,64}$")
 PERMISSIONS = {"osc", "midi", "keyboard", "network"}
 PLUGIN_FIELDS = ("id", "name", "version", "author", "description")
@@ -49,10 +52,10 @@ def exact_files(folder, expected, rel, problems):
         problems.append(f"{rel}/{name}: unexpected file (only {', '.join(sorted(expected))} allowed)")
     for name in sorted(expected - present):
         problems.append(f"{rel}/{name}: missing")
-    for name in present & expected:
-        if os.path.islink(os.path.join(folder, name)):
-            problems.append(f"{rel}/{name}: symlinks are not allowed")
-    return present == expected
+    links = [n for n in sorted(present & expected) if not os.path.isfile(os.path.join(folder, n)) or os.path.islink(os.path.join(folder, n))]
+    for name in links:
+        problems.append(f"{rel}/{name}: must be a plain file (symlinks are not allowed)")
+    return present == expected and not links
 
 
 SETTING_TYPES = {"string": str, "number": (int, float), "bool": bool, "choice": str}
@@ -112,6 +115,15 @@ def plugin_item(root, folder_name, problems):
     elif len(set(perms)) != len(perms):
         problems.append(f"{rel}/plugin.json: a permission is listed twice")
     check_settings(m.get("settings"), f"{rel}/plugin.json", problems)
+    try:
+        with open(os.path.join(folder, "main.js"), encoding="utf-8") as f:
+            js = f.read()
+    except (OSError, UnicodeDecodeError) as e:
+        problems.append(f"{rel}/main.js: can't read as UTF-8 text ({e})")
+        js = None
+    if js is not None:
+        for b in scan(js, perms if isinstance(perms, list) else [])[0]:
+            problems.append(f"{rel}/main.js: {b}")
     return {
         "type": "plugin", **{k: m[k] for k in PLUGIN_FIELDS}, "permissions": perms if not bad else [],
         "files": [{"path": f"{rel}/{n}", "sha256": sha256(os.path.join(folder, n))} for n in ("main.js", "plugin.json")],
@@ -152,6 +164,9 @@ def build(root):
     problems, items = [], []
     for kind, make in (("plugins", plugin_item), ("presets", preset_item)):
         base = os.path.join(root, kind)
+        if os.path.islink(base):
+            problems.append(f"{kind}: must be a folder, not a symlink")
+            continue
         if not os.path.isdir(base):
             continue
         for name in sorted(os.listdir(base)):

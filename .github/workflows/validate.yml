@@ -26,6 +26,8 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
       - name: Tests
-        run: python3 -I tools/test_build_index.py
+        run: |
+          python3 -I tools/test_build_index.py
+          python3 -I tools/test_scan.py
       - name: Check submissions and index
         run: python3 -I tools/build_index.py --check
